@@ -5,11 +5,23 @@ type MatrixRawEvent = {
   type: string;
   origin_server_ts: number;
   content: Record<string, unknown>;
+  unsigned?: {
+    redacted_because?: unknown;
+  };
 };
 
 type RoomMessageEventContent = {
   msgtype: string;
   body: string;
+  url?: string;
+  file?: {
+    url: string;
+    key: { kty: string; key_ops: string[]; alg: string; k: string; ext: boolean };
+    iv: string;
+    hashes: Record<string, string>;
+    v: string;
+  };
+  info?: { mimetype?: string; size?: number };
   "m.relates_to"?: {
     rel_type?: string;
     event_id?: string;

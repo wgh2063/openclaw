@@ -17,7 +17,9 @@ export const matrixMessageActions: ChannelMessageActionAdapter = {
     if (!account.enabled || !account.configured) {
       return [];
     }
-    const gate = createActionGate((cfg as CoreConfig).channels?.matrix?.actions);
+    const gate = createActionGate(
+      (cfg as CoreConfig).channels?.matrix?.actions,
+    );
     const actions = new Set<ChannelMessageActionName>(["send", "poll"]);
     if (gate("reactions")) {
       actions.add("react");
@@ -38,6 +40,9 @@ export const matrixMessageActions: ChannelMessageActionAdapter = {
     }
     if (gate("channelInfo")) {
       actions.add("channel-info");
+    }
+    if (gate("threads")) {
+      actions.add("thread-read");
     }
     return Array.from(actions);
   },
@@ -83,9 +88,12 @@ export const matrixMessageActions: ChannelMessageActionAdapter = {
     }
 
     if (action === "react") {
-      const messageId = readStringParam(params, "messageId", { required: true });
+      const messageId = readStringParam(params, "messageId", {
+        required: true,
+      });
       const emoji = readStringParam(params, "emoji", { allowEmpty: true });
-      const remove = typeof params.remove === "boolean" ? params.remove : undefined;
+      const remove =
+        typeof params.remove === "boolean" ? params.remove : undefined;
       return await handleMatrixAction(
         {
           action: "react",
@@ -99,7 +107,9 @@ export const matrixMessageActions: ChannelMessageActionAdapter = {
     }
 
     if (action === "reactions") {
-      const messageId = readStringParam(params, "messageId", { required: true });
+      const messageId = readStringParam(params, "messageId", {
+        required: true,
+      });
       const limit = readNumberParam(params, "limit", { integer: true });
       return await handleMatrixAction(
         {
@@ -127,7 +137,9 @@ export const matrixMessageActions: ChannelMessageActionAdapter = {
     }
 
     if (action === "edit") {
-      const messageId = readStringParam(params, "messageId", { required: true });
+      const messageId = readStringParam(params, "messageId", {
+        required: true,
+      });
       const content = readStringParam(params, "message", { required: true });
       return await handleMatrixAction(
         {
@@ -141,7 +153,9 @@ export const matrixMessageActions: ChannelMessageActionAdapter = {
     }
 
     if (action === "delete") {
-      const messageId = readStringParam(params, "messageId", { required: true });
+      const messageId = readStringParam(params, "messageId", {
+        required: true,
+      });
       return await handleMatrixAction(
         {
           action: "deleteMessage",
@@ -160,7 +174,11 @@ export const matrixMessageActions: ChannelMessageActionAdapter = {
       return await handleMatrixAction(
         {
           action:
-            action === "pin" ? "pinMessage" : action === "unpin" ? "unpinMessage" : "listPins",
+            action === "pin"
+              ? "pinMessage"
+              : action === "unpin"
+                ? "unpinMessage"
+                : "listPins",
           roomId: resolveRoomId(),
           messageId,
         },
@@ -174,7 +192,9 @@ export const matrixMessageActions: ChannelMessageActionAdapter = {
         {
           action: "memberInfo",
           userId,
-          roomId: readStringParam(params, "roomId") ?? readStringParam(params, "channelId"),
+          roomId:
+            readStringParam(params, "roomId") ??
+            readStringParam(params, "channelId"),
         },
         cfg,
       );
@@ -185,6 +205,20 @@ export const matrixMessageActions: ChannelMessageActionAdapter = {
         {
           action: "channelInfo",
           roomId: resolveRoomId(),
+        },
+        cfg,
+      );
+    }
+
+    if (action === "thread-read") {
+      const threadId = readStringParam(params, "threadId", { required: true });
+      const limit = readNumberParam(params, "limit", { integer: true });
+      return await handleMatrixAction(
+        {
+          action: "readThread",
+          roomId: resolveRoomId(),
+          threadId,
+          limit,
         },
         cfg,
       );

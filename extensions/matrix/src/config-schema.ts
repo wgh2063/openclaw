@@ -10,6 +10,7 @@ const matrixActionSchema = z
     pins: z.boolean().optional(),
     memberInfo: z.boolean().optional(),
     channelInfo: z.boolean().optional(),
+    threads: z.boolean().optional(),
   })
   .optional();
 

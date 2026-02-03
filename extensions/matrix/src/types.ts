@@ -36,6 +36,7 @@ export type MatrixActionConfig = {
   pins?: boolean;
   memberInfo?: boolean;
   channelInfo?: boolean;
+  threads?: boolean;
 };
 
 export type MatrixConfig = {

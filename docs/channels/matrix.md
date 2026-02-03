@@ -188,6 +188,79 @@ Once verified, the bot can decrypt messages in encrypted rooms.
 - `channels.matrix.replyToMode` controls reply-to metadata when not replying in a thread:
   - `off` (default), `first`, `all`
 
+### Thread context
+
+When the bot receives a message in a thread, it gets minimal thread awareness:
+
+- `MessageThreadId` - The thread root event ID (for replying in thread)
+- `ThreadLabel` - Display label like `"Matrix thread #room-name"`
+
+For full thread context, agents can use the **thread-read** tool to fetch the complete thread on-demand.
+
+#### thread-read tool
+
+The `thread-read` action fetches the full thread history including all media:
+
+```json
+{
+  "action": "thread-read",
+  "roomId": "!abc123:server.org",
+  "threadId": "$thread_root_event_id",
+  "limit": 50
+}
+```
+
+Returns:
+
+```json
+{
+  "ok": true,
+  "thread": {
+    "roomId": "!abc123:server.org",
+    "threadId": "$thread_root_event_id",
+    "root": {
+      "eventId": "$root_event_id",
+      "sender": "@user1:server.org",
+      "body": "We should migrate to the new API",
+      "timestamp": 1706889600000,
+      "msgtype": "m.text"
+    },
+    "replies": [
+      {
+        "eventId": "$reply1_event_id",
+        "sender": "@user2:server.org",
+        "body": "Here is the architecture diagram",
+        "timestamp": 1706889660000,
+        "msgtype": "m.image",
+        "mediaPath": "/tmp/openclaw/media/abc123.png",
+        "mediaType": "image/png"
+      }
+    ]
+  }
+}
+```
+
+Enable the tool via config:
+
+```json5
+{
+  channels: {
+    matrix: {
+      actions: {
+        threads: true,
+      },
+    },
+  },
+}
+```
+
+This enables agents to:
+
+- Summarize threads with full context
+- Create issues/tickets with proper attribution (sender IDs)
+- Link to specific messages using event IDs (Matrix permalinks)
+- Access media files directly (downloaded to local paths)
+
 ## Capabilities
 
 | Feature         | Status                                                                                |
@@ -230,4 +303,4 @@ Provider options:
 - `channels.matrix.mediaMaxMb`: inbound/outbound media cap (MB).
 - `channels.matrix.autoJoin`: invite handling (`always | allowlist | off`, default: always).
 - `channels.matrix.autoJoinAllowlist`: allowed room IDs/aliases for auto-join.
-- `channels.matrix.actions`: per-action tool gating (reactions/messages/pins/memberInfo/channelInfo).
+- `channels.matrix.actions`: per-action tool gating (reactions/messages/pins/memberInfo/channelInfo/threads).
